@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Romão Cred | Sistema Destravado</title>
+    <style>
+        :root { 
+            --bg-main: #0d0d0d; 
+            --bg-card: #161616; 
+            --silver: #e0e0e0; 
+            --silver-dark: #8a8a8a; 
+            --accent-green: #2e7d32;
+            --accent-red: #c62828;
+            --accent-gold: #b3862b;
+            --accent-blue: #1565c0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', monospace, sans-serif; }
+        body { background: var(--bg-main); color: var(--silver); padding: 15px; font-size: 13px; }
+        
+        header { 
+            background: #000; padding: 20px; border: 1px solid #222; 
+            border-bottom: 3px solid var(--silver); margin-bottom: 20px;
+            text-align: center;
+        }
+        header h1 { font-size: 24px; letter-spacing: 4px; color: #fff; font-weight: 300; }
+        header h1 span { font-weight: 700; color: var(--silver); }
+        header p { color: var(--silver-dark); font-size: 11px; letter-spacing: 2px; margin-top: 5px; text-transform: uppercase; }
+
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .card { background: var(--bg-card); padding: 15px; border: 1px solid #252525; border-radius: 4px; position: relative; }
+        .card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--silver-dark); }
+        .card.box-caixa::before { background: var(--accent-blue); }
+        .card label { font-size: 11px; color: var(--silver-dark); text-transform: uppercase; letter-spacing: 1px; display: block; }
+        .card span { color: #fff; font-size: 20px; font-weight: bold; display: block; margin-top: 8px; font-family: monospace; }
+        
+        .container { display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 20px; }
+        @media(max-width: 950px) { .container { grid-template-columns: 1fr; } }
+        
+        .box { background: var(--bg-card); padding: 20px; border: 1px solid #252525; border-radius: 4px; margin-bottom: 20px; }
+        .box h2 { font-size: 13px; color: #fff; letter-spacing: 1px; border-bottom: 1px solid #333; padding-bottom: 8px; margin-bottom: 15px; text-transform: uppercase; }
+        
+        .form-group { margin-bottom: 12px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .form-group label { display: block; color: var(--silver-dark); margin-bottom: 4px; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 8px; border: 1px solid #333; background: #000; color: #fff; font-size: 13px; border-radius: 3px; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--silver); outline: none; }
+        
+        button { background: #fff; color: #000; padding: 10px 15px; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; border-radius: 3px; transition: 0.2s; }
+        button:hover { background: var(--silver-dark); color: #fff; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; background: #0a0a0a; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #222; vertical-align: top; }
+        th { background: #111; color: var(--silver-dark); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+        tr:hover { background: #141414; cursor: pointer; }
+        tr.selected { background: #1f1f1f !important; border-left: 4px solid #fff; }
+        
+        .actions-panel { background: #111; padding: 15px; border: 1px solid #333; margin-top: 15px; border-radius: 4px; }
+        .actions-panel h3 { font-size: 12px; margin-bottom: 12px; color: #fff; border-bottom: 1px solid #222; padding-bottom: 4px; }
+        .panel-section { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #222; }
+        .inline-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .inline-actions input { padding: 8px; border: 1px solid #333; background: #000; color: #fff; border-radius: 3px; width: 120px; }
+
+        .btn-green { background: var(--accent-green); color: white; }
+        .btn-green:hover { background: #236126; }
+        .btn-gold { background: var(--accent-gold); color: white; }
+        .btn-gold:hover { background: #916c22; }
+        .btn-red { background: var(--accent-red); color: white; }
+        .btn-red:hover { background: #991f1f; }
+        .btn-blue { background: var(--accent-blue); color: white; }
+        .btn-blue:hover { background: #0d47a1; }
+        
+        .badge { display: inline-block; padding: 2px 6px; font-size: 10px; font-weight: bold; border-radius: 3px; text-transform: uppercase; }
+        .badge-diario { background: #4a148c; color: #fff; }
+        .badge-semanal { background: #006064; color: #fff; }
+        .badge-mensal { background: #1a237e; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>[%] <span>ROMÃO</span></h1>
+        <p>Empresa Simples de Crédito</p>
+    </header>
+
+    <!-- INDICADORES GERAIS -->
+    <div class="stats">
+        <div class="card box-caixa"><label>💵 Dinheiro em Caixa</label><span id="stat-caixa">R$ 0,00</span></div>
+        <div class="card"><label>📈 Total na Rua (Capital)</label><span id="stat-invested">R$ 0,00</span></div>
+        <div class="card"><label>💰 Saldo de Retorno Atual</label><span id="stat-return">R$ 0,00</span></div>
+        <div class="card"><label>📊 Lucro Projetado</label><span id="stat-profit">R$ 0,00</span></div>
+    </div>
+
+    <div class="container">
+        <div>
+            <!-- GESTÃO DO CAIXA INTERNO -->
+            <div class="box" style="border: 1px solid #1565c0;">
+                <h2>⚙️ Movimentação de Caixa (Aportes / Retiradas)</h2>
+                <div class="inline-actions" style="margin-bottom: 10px;">
+                    <div>
+                        <input type="number" id="caixa-val" step="0.01" placeholder="R$ 0,00">
+                    </div>
+                    <button type="button" onclick="movimentarCaixa('aporte')" class="btn-blue">➕ Injetar Capital</button>
+                    <button type="button" onclick="movimentarCaixa('retirada')" class="btn-red">➖ Retirada Pessoal</button>
+                </div>
+            </div>
+
+            <!-- REGISTRO DA OPERAÇÃO DE CRÉDITO -->
+            <div class="box">
+                <h2>📥 Registrar Operação de Crédito</h2>
+                <form id="loan-form">
+                    <div class="form-group">
+                        <label>Nome do Cliente</label>
+                        <input type="text" id="client" placeholder="Ex: João da Silva" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Capital Emprestado (R$)</label>
+                            <input type="number" id="amount" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor Total do Retorno (R$)</label>
+                            <input type="number" id="return-amount" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Data do Empréstimo</label>
+                            <input type="date" id="start-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Frequência do Pagamento</label>
+                            <select id="frequency">
+                                <option value="diario">Diário</option>
+                                <option value="semanal" selected>Semanal</option>
+                                <option value="mensal">Mensal</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantidade Total de Parcelas</label>
+                            <input type="number" id="duration" placeholder="Ex: 5" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor de Cada Parcela (R$)</label>
+                            <input type="number" id="installment-value" step="0.01" placeholder="R$ 0,00" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Multa Diária por Atraso (%)</label>
+                            <input type="number" id="late-rate" value="5" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Aplicação do Juros/Multa</label>
+                            <select id="fine-base">
+                                <option value="total">Sobre o Montante Total</option>
+                                <option value="parcela">Sobre a Parcela Atrasada</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" style="width: 100%;" class="btn-green">Lançar Empréstimo no Sistema</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- LISTA E MONITORAMENTO DA CARTEIRA -->
+        <div class="box">
+            <h2>📑 Carteira de Clientes Ativos</h2>
+            <div style="overflow-x: auto;">
+                <table id="loan-table">
+                    <thead>
+                        <tr>
+                            <th>Cliente / Registro</th>
+                            <th>Valores</th>
+                            <th>Plano / Progresso</th>
+                            <th>Próximo Venc.</th>
+                            <th>Atraso</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- MENU DE CONTROLE DINÂMICO -->
+            <div class="actions-panel" id="panel-actions" style="display: none;">
+                <h3>⚙️ CONTRATO DE: <span id="selected-client-name" style="color:#fff; font-weight:bold;"></span></h3>
+                
+                <div class="panel-section">
+                    <p style="margin-bottom: 10px; color: var(--silver-dark);">
+                        <strong>Base da Multa:</strong> <span id="info-base-multa"></span> | 
+                        <strong>Valor diário da multa:</strong> R$ <span id="info-valor-multa"></span>
+                    </p>
+                    <div class="inline-actions">
+                        <button onclick="addLateDay()" class="btn-gold">⚠️ Aplicar +1 Dia de Atraso</button>
+                        <span style="color:#333;">|</span>
+                        <input type="number" id="abate-val" step="0.01" placeholder="R$ Recebido">
+                        <button onclick="applyAbate()" class="btn-green">✔ Confirmar Recebimento</button>
+                    </div>
+                </div>
+
+                <div class="panel-section" style="background: #000; padding: 12px; border: 1px solid #222;">
+                    <label style="display:block; margin-bottom:8px; font-weight:bold; color:var(--silver-dark);">🔄 Ajustar Próximo Vencimento Manualmente:</label>
+                    <div class="inline-actions">
+                        <input type="date" id="new-next-date" style="width:160px;">
+                        <button onclick="alterarDataVencimento()" class="btn-blue" style="padding: 8px 12px;">Mudar Data</button>
+                    </div>
+                </div>
+
+                <div class="inline-actions" style="justify-content: flex-end;">
+                    <button onclick="quitarLoan()" class="btn-red">⚠️ Liquidar e Remover Cliente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let items = JSON.parse(localStorage.getItem('romao_v3_loans')) || [];
+        let saldoCaixa = parseFloat(localStorage.getItem('romao_v3_caixa')) || 0;
+        let selectedId = null;
+
+        document.getElementById('start-date').valueAsDate = new Date();
+
+        function calcularProximaData(dataBaseStr, frequencia, pulos = 1) {
+            let data = new Date(dataBaseStr + 'T00:00:00');
+            if (frequencia === 'diario') {
+                data.setDate(data.getDate() + pulos);
+            } else if (frequencia === 'semanal') {
+                data.setDate(data.getDate() + (7 * pulos));
+            } else if (frequencia === 'mensal') {
+                data.setMonth(data.getMonth() + pulos);
+            }
+            return data.toISOString().split('T')[0];
+        }
+
+        // CORREÇÃO DEFINITIVA DO CAIXA
+        function movimentarCaixa(tipo) {
+            const valInput = document.getElementById('caixa-val');
+            const valor = parseFloat(valInput.value);
+            
+            if(isNaN(valor) || valor <= 0) {
+                alert('Por favor, digite um valor válido maior que zero.');
+                return;
+            }
+
+            if(tipo === 'aporte') {
+                saldoCaixa += valor;
+            } else if(tipo === 'retirada') {
+                saldoCaixa -= valor;
+            }
+
+            valInput.value = '';
+            saveAll();
+        }
+
+        // REGISTRO DE EMPRÉSTIMO DESTRAVADO (LIVRE)
+        document.getElementById('loan-form').addEventListener('submit', function(e){
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('amount').value);
+            const returnAmount = parseFloat(document.getElementById('return-amount').value);
+            const duration = parseInt(document.getElementById('duration').value);
+            const instValue = parseFloat(document.getElementById('installment-value').value);
+            const startDateStr = document.getElementById('start-date').value;
+            const freq = document.getElementById('frequency').value;
+
+            // Alerta removido do bloqueio rígido, agora é apenas informativo
+            if (amount > saldoCaixa) {
+                console.log('Aviso: Lançando com saldo de caixa abaixo do valor do empréstimo.');
+            }
+
+            const primeiraDataVencimento = calcularProximaData(startDateStr, freq, 1);
+
+            const newItem = {
+                id: Date.now(),
+                client: document.getElementById('client').value,
+                amount: amount,
+                returnAmount: returnAmount,
+                startDate: startDateStr,
+                frequency: freq,
+                duration: duration,
+                currentInstallment: 1,
+                installmentValue: instValue,
+                lateRate: parseFloat(document.getElementById('late-rate').value),
+                fineBase: document.getElementById('fine-base').value,
+                lateDays: 0,
+                nextDueDate: primeiraDataVencimento
+            };
+
+            items.push(newItem);
+            saldoCaixa -= amount; // Desconta do caixa normalmente
+            saveAll();
+            
+            // Limpa o formulário para a próxima ficha
+            this.reset();
+            document.getElementById('start-date').valueAsDate = new Date();
+            document.getElementById('late-rate').value = "5";
+        });
+
+        function saveAll() {
+            localStorage.setItem('romao_v3_loans', JSON.stringify(items));
+            localStorage.setItem('romao_v3_caixa', saldoCaixa.toString());
+            render();
+        }
+
+        function formatDate(dateStr) {
+            if(!dateStr) return '--/--/----';
+            const parts = dateStr.split('-');
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function render() {
+            const tbody = document.querySelector('#loan-table tbody');
+            tbody.innerHTML = '';
+            let tInvested = 0, tReturn = 0, tProfit = 0;
+
+            items.forEach(item => {
+                tInvested += item.amount;
+                tReturn += item.returnAmount;
+                tProfit += (item.returnAmount - item.amount);
+
+                const tr = document.createElement('tr');
+                if(item.id === selectedId) tr.className = 'selected';
+                
+                tr.onclick = () => selectItem(item);
+
+                let badgeClass = `badge-${item.frequency}`;
+                let labelFreq = item.frequency === 'diario' ? 'Diário' : item.frequency === 'semanal' ? 'Semanal' : 'Mensal';
+
+                tr.innerHTML = `
+                    <td>
+                        <strong>${item.client}</strong><br>
+                        <span style="font-size:10px; color:var(--silver-dark);">Feito em: ${formatDate(item.startDate)}</span>
+                    </td>
+                    <td>
+                        <span style="font-size:11px; color:var(--silver-dark);">Falta: R$ ${item.returnAmount.toFixed(2)}</span><br>
+                        <span style="font-size:10px; color:var(--silver-dark);">Parc: R$ ${item.installmentValue.toFixed(2)}</span>
+                    </td>
+                    <td>
+                        <span class="badge ${badgeClass}">${labelFreq}</span><br>
+                        <span style="font-size:11px; color:#fff; font-weight:bold;">Parc. ${item.currentInstallment} de ${item.duration}</span>
+                    </td>
+                    <td style="color:var(--accent-gold); font-weight:bold;">${formatDate(item.nextDueDate)}</td>
+                    <td style="color:${item.lateDays > 0 ? 'var(--accent-red)':'var(--silver-dark)'}; font-weight:bold;">${item.lateDays}d</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('stat-caixa').innerText = `R$ ${saldoCaixa.toFixed(2)}`;
+            document.getElementById('stat-invested').innerText = `R$ ${tInvested.toFixed(2)}`;
+            document.getElementById('stat-return').innerText = `R$ ${tReturn.toFixed(2)}`;
+            document.getElementById('stat-profit').innerText = `R$ ${tProfit.toFixed(2)}`;
+            
+            if(!selectedId) document.getElementById('panel-actions').style.display = 'none';
+        }
+
+        function selectItem(item) {
+            selectedId = item.id;
+            document.getElementById('selected-client-name').innerText = item.client;
+            document.getElementById('new-next-date').value = item.nextDueDate;
+            
+            let baseText = item.fineBase === 'total' ? 'Montante Total' : 'Valor da Parcela';
+            let valorBaseCalculo = item.fineBase === 'total' ? item.returnAmount : item.installmentValue;
+            let multaDiariaReal = valorBaseCalculo * (item.lateRate / 100);
+
+            document.getElementById('info-base-multa').innerText = baseText;
+            document.getElementById('info-valor-multa').innerText = multaDiariaReal.toFixed(2) + ` (${item.lateRate}%)`;
+            
+            document.getElementById('panel-actions').style.display = 'block';
+            render();
+        }
+
+        function addLateDay() {
+            const item = items.find(i => i.id === selectedId);
+            if(item) {
+                item.lateDays += 1;
+                let baseCalculo = item.fineBase === 'total' ? item.returnAmount : item.installmentValue;
+                let valorMulta = baseCalculo * (item.lateRate / 100);
+                
+                item.returnAmount += valorMulta;
+                saveAll();
+                selectItem(item);
+            }
+        }
+
+        function applyAbate() {
+            const value = parseFloat(document.getE
